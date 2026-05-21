@@ -1,0 +1,26 @@
+@import "tailwindcss";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Estilos adicionales para animaciones personalizadas */
+@layer utilities {
+  .animate-fadeIn {
+    animation: fadeIn 0.5s ease-in forwards;
+  }
+}
+
+/* Mejoras de usabilidad general */
+html, body {
+  height: 100%;
+  @apply bg-gray-100;
+}
+
+#root {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
