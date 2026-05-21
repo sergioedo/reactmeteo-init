@@ -1,21 +1,30 @@
-import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
-import { DynamoDBDocumentClient, PutCommand } from '@aws-sdk/lib-dynamodb';
-import crypto from 'crypto';
+import Database from 'better-sqlite3';
+import crypto from 'node:crypto';
+import path from 'node:path';
+import fs from 'node:fs';
 
-const REGION = process.env.AWS_REGION || 'eu-west-1';
-const TABLE = process.env.DYNAMO_TABLE;
+const DB_PATH = process.env.SQLITE_PATH || './data/preferences.db';
 
-const client = DynamoDBDocumentClient.from(new DynamoDBClient({ region: REGION }));
+fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
+
+const db = new Database(DB_PATH);
+db.pragma('journal_mode = WAL');
+db.exec(`
+  CREATE TABLE IF NOT EXISTS preferences (
+    id TEXT PRIMARY KEY,
+    email TEXT NOT NULL,
+    city TEXT NOT NULL,
+    createdAt TEXT NOT NULL
+  );
+`);
+
+const insertPreference = db.prepare(
+  'INSERT INTO preferences (id, email, city, createdAt) VALUES (?, ?, ?, ?)'
+);
 
 export async function savePreference({ email, city }) {
-  if (!TABLE) throw new Error('DYNAMO_TABLE env var not set');
   const id = crypto.randomUUID();
   const createdAt = new Date().toISOString();
-
-  const cmd = new PutCommand({
-    TableName: TABLE,
-    Item: { id, email, city, createdAt }
-  });
-
-  await client.send(cmd);
+  insertPreference.run(id, email, city, createdAt);
+  return { id, email, city, createdAt };
 }

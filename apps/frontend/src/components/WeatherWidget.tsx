@@ -173,8 +173,13 @@ export default function WeatherWidget() {
   };
 
   const saveEmail = async () => {
+    const cityToSave = city.trim() || currentLocation;
+    if (!email || !cityToSave) return;
     try {
-      await axios.post(`${API_BASE}/preferences`, { email, city });
+      await axios.post(`${API_BASE}/preferences`, {
+        email,
+        city: cityToSave,
+      });
       setEmailSaved(true);
     } catch {
       // silencioso

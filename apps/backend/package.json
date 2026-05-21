@@ -8,11 +8,11 @@
     "test": "node --test 'src/**/*.test.mjs'"
   },
   "dependencies": {
-    "@aws-sdk/client-dynamodb": "^3.540.0",
-    "@aws-sdk/lib-dynamodb": "^3.540.0",
+    "better-sqlite3": "^11.5.0",
     "cors": "^2.8.6",
     "dotenv": "^16.5.2",
     "express": "^4.19.2",
-    "node-fetch": "*"
+    "node-fetch": "*",
+    "nodemailer": "^6.9.15"
   }
 }

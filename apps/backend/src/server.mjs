@@ -2,6 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import { getWeatherByCity, getWeatherByCoords } from './weather.mjs';
 import { savePreference } from './storage.mjs';
+import { sendPreferenceConfirmation } from './mailer.mjs';
 import dotenv from 'dotenv';
 
 dotenv.config();
@@ -68,6 +69,9 @@ app.post('/preferences', async (req, res) => {
     const { email, city } = req.body;
     if (!email || !city) return res.status(400).json({ error: 'email_and_city_required' });
     await savePreference({ email, city });
+    sendPreferenceConfirmation({ email, city }).catch((mailErr) =>
+      console.error('[mailer] send failed:', mailErr)
+    );
     res.status(204).end();
   } catch (err) {
     console.error(err);
